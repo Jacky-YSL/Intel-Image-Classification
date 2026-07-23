@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+
+# Dataset
+data/
+
+# Model
+checkpoints/
+*.pth
+
+# TensorBoard
+runs/
+
+# IDE
+.vscode/
+
+# Logs
+logs/
+
+# Windows
+Thumbs.db
