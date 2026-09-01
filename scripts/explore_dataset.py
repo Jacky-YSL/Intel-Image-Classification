@@ -4,7 +4,7 @@ transform = transforms.Compose([])
 
 dataset = ImageFolder(root = r"D:\AI_Projects\datasets\Intel\seg_train\seg_train")
 
-image, label = dataset[0]
+image, label = dataset[50]
 
 print(type(image))
 #print(image.shape)

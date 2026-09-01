@@ -7,6 +7,7 @@ from src.datasets.dataset import create_dataloader
 import config
 import os
 import pandas as pd
+import matplotlib.pyplot as plt
 
 os.makedirs("outputs/logs",exist_ok=True)
 os.makedirs("outputs/figures",exist_ok=True)
@@ -23,6 +24,8 @@ criterion = nn.CrossEntropyLoss()
 optimizer = torch.optim.Adam(model.parameters(),lr = config.LEARNING_RATE)
 
 best_acc = 0
+
+model_path = f"checkpoints/lr_{config.LEARNING_RATE}_best.pth"
 
 train_losses = []
 train_accs = []
@@ -41,7 +44,7 @@ for epoch in range(config.NUM_EPOCHS):
     
     if val_acc > best_acc:
         best_acc = val_acc
-        torch.save(model.state_dict(),"checkpoints/best_model.pth")
+        torch.save(model.state_dict(),model_path)
         print("Best model saved")
 
     print(
@@ -59,4 +62,35 @@ log = pd.DataFrame({
     "val_loss":val_losses,
     "val_acc":val_accs
 })
-log.to_csv("outputs/logs/training_log.csv",index = False)
+log_path = f"outputs/logs/training_log_lr_{config.LEARNING_RATE}.csv"
+log.to_csv(log_path,index = False)
+
+log = pd.read_csv(log_path)
+plt.plot(log["epoch"],log["train_loss"],"r",label = "Training Loss")
+plt.plot(log["epoch"],log["val_loss"],"b",label = "Validation Loss")
+plt.title("Training and Validation Loss")
+plt.xlabel("Epoch")
+plt.ylabel("Loss")
+plt.grid()
+plt.legend()
+plt.savefig(
+    "outputs/figures/training_loss.png",
+    dpi = 300,
+    bbox_inches = "tight"
+    )
+plt.close()
+
+plt.plot(log["epoch"],log["train_acc"],"r",label = "Training Accuracy")
+plt.plot(log["epoch"],log["val_acc"],"b",label = "Validation Accuracy")
+plt.title("Training and Validation Accuracy")
+plt.xlabel("Epoch")
+plt.ylabel("Accuracy")
+plt.grid()
+plt.legend()
+plt.savefig(
+    "outputs/figures/training_acc.png",
+    dpi = 300,
+    bbox_inches = "tight"
+    )
+plt.close()
+

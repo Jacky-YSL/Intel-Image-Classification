@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 
 # Dataset
+datasets/
 data/
 
 # Model
@@ -17,6 +18,9 @@ runs/
 
 # Logs
 logs/
+
+# Outputs
+outputs/
 
 # Windows
 Thumbs.db
