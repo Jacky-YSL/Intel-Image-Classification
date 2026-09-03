@@ -21,9 +21,9 @@ def create_dataloader():
         #transforms.RandomHorizontalFlip(),
         transforms.ToTensor(),
         transforms.Normalize(
-            mean=[0.4308, 0.4577, 0.4541],
-            std=[0.2691, 0.2676, 0.2980]
-        )
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
+        ),
     ])
     #定义验证集transform
 
@@ -31,8 +31,8 @@ def create_dataloader():
         transforms.Resize((config.IMAGE_SIZE,config.IMAGE_SIZE)),
         transforms.ToTensor(),
         transforms.Normalize(
-           mean=[0.4308, 0.4577, 0.4541],
-            std=[0.2691, 0.2676, 0.2980]
+        mean=[0.485, 0.456, 0.406],
+        std=[0.229, 0.224, 0.225]
         )
     ])
 

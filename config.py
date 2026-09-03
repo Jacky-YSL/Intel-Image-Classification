@@ -12,7 +12,7 @@ RANDOM_SEED = 42
 BATCH_SIZE = 32
 LEARNING_RATE = 5e-4
 NUM_EPOCHS = 10
-EXPERIMENT_NAME = "normalize_trainstats_lr_0.0005"
+EXPERIMENT_NAME = "tl_resnet18"
 
 # 保存
 CHECKPOINT_DIR = "checkpoints"

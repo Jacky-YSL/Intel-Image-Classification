@@ -1,10 +1,12 @@
 from torch import nn
-from torchvision.models import resnet18
+from torchvision import models
+import torch
 
 import config
 
 
 def create_model():
-    model = resnet18(weights=None)
+    weights = models.ResNet18_Weights.DEFAULT
+    model = models.resnet18(weights=weights)
     model.fc = nn.Linear(model.fc.in_features, config.NUM_CLASSES)
     return model

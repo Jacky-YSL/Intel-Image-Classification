@@ -1106,3 +1106,193 @@ std = [0.2691, 0.2676, 0.2980]
 后续将结合前面的混淆矩阵和错误样本分析，
 重点研究模型泛化能力、
 类别混淆以及数据集标签质量等问题。
+
+
+## Day 14 Transfer Learning Experiment
+
+实验目的：
+
+在当前最佳的 ResNet18 Baseline 基础上，
+引入 ImageNet 预训练权重，
+研究迁移学习是否能够提升模型的验证集性能。
+
+本实验采用 ImageNet 预训练 ResNet18，
+并对整个网络进行微调。
+
+
+### 实验设置
+
+模型：
+
+ResNet18
+
+Pretrained Weights：
+
+ImageNet
+
+Optimizer：
+
+Adam
+
+Loss：
+
+CrossEntropyLoss
+
+Learning Rate：
+
+5e-4
+
+Batch Size：
+
+32
+
+Epoch：
+
+10
+
+Image Size：
+
+150 × 150
+
+Random Seed：
+
+42
+
+数据预处理：
+
+Resize + ToTensor + ImageNet Normalize
+
+Normalize 参数：
+
+mean = [0.485, 0.456, 0.406]
+
+std = [0.229, 0.224, 0.225]
+
+训练策略：
+
+全网络微调，不冻结 Backbone。
+
+
+### 实验结果
+
+Best Validation Accuracy：
+
+92.20%
+
+Best Epoch：
+
+7
+
+Best Validation Loss：
+
+0.2627
+
+Best Validation Loss Epoch：
+
+3
+
+Final Training Accuracy：
+
+97.84%
+
+Final Validation Accuracy：
+
+88.99%
+
+
+### 与从零训练 Baseline 对比
+
+Baseline：
+
+ResNet18，weights=None
+
+Best Validation Accuracy：
+
+86.75%
+
+Transfer Learning：
+
+ImageNet Pretrained ResNet18
+
+Best Validation Accuracy：
+
+92.20%
+
+
+性能提升：
+
+92.20% - 86.75% = 5.45%
+
+因此，迁移学习使验证集准确率提升了约
+5.45 个百分点。
+
+
+### 训练过程分析
+
+迁移学习模型在训练初期便取得了较高的验证集准确率。
+
+Epoch 1 的 Validation Accuracy 达到 90.06%，
+Epoch 3 达到 91.45%，
+Epoch 7 达到最高的 92.20%。
+
+相比从零训练的 ResNet18，
+模型收敛速度明显提高。
+
+这说明 ImageNet 预训练权重已经学习到了较为通用的视觉特征，
+能够帮助模型快速适应当前场景分类任务。
+
+
+### 过拟合分析
+
+Epoch 7 达到最佳验证准确率 92.20% 后，
+Training Accuracy 继续提升，
+但 Validation Accuracy 开始下降。
+
+Epoch 10：
+
+Training Accuracy = 97.84%
+
+Validation Accuracy = 88.99%
+
+说明模型在训练后期出现了一定程度的过拟合。
+
+因此，本实验最终应采用 Epoch 7 保存的 Best Model，
+而不是最后一个 Epoch 的模型。
+
+
+### 实验结论
+
+ImageNet 预训练的 ResNet18
+明显优于从零训练的 ResNet18。
+
+Best Validation Accuracy
+由 86.75% 提升至 92.20%，
+提升约 5.45 个百分点。
+
+同时模型收敛速度明显加快。
+
+因此，迁移学习是目前本项目中最有效的模型改进方法。
+
+
+### 当前实验总结
+
+| Experiment | Best Val Acc |
+|---|---:|
+| Baseline | 86.75% |
+| RandomHorizontalFlip | 85.36% |
+| RandomResizedCrop | 85.57% |
+| LR = 2e-3 | 85.64% |
+| LR = 1e-3 | 85.43% |
+| LR = 5e-4 | 86.75% |
+| LR = 1e-4 | 83.26% |
+| ColorJitter | 83.18% |
+| Normalize | 86.00% |
+| Transfer Learning | 92.20% |
+
+目前最佳模型：
+
+ImageNet Pretrained ResNet18
+
+Best Validation Accuracy：
+
+92.20%

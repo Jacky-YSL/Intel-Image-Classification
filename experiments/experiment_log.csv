@@ -8,3 +8,4 @@ LR-5e-4,Resize+ToTensor,5e-4,32,10,0.8675,0.3766,?,当前最佳学习率实验�
 LR-1e-4,Resize+ToTensor,1e-4,32,10,0.8326,0.5119,?,学习率较小，10个epoch内收敛速度较慢
 ColorJitter-LR5e-4,Resize+ColorJitter+ToTensor,5e-4,32,10,0.8318,0.4729,?,加入ColorJitter后未超过LR=5e-4基准，验证集波动明显
 Normalize-TrainStats,Resize+Normalize+ToTensor,5e-4,32,10,0.8600,0.3887,?,使用训练集统计得到的mean/std，未超过LR=5e-4基准
+TransferLearning-ResNet18,Resize+ImageNetNormalize,5e-4,32,10,0.9220,0.2627,?,ImageNet预训练ResNet18，全量微调，明显超过从零训练Baseline
