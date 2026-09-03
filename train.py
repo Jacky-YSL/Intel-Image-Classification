@@ -19,6 +19,15 @@ train_loader,val_loader = create_dataloader()
 
 model = create_model().to(device)
 
+
+trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+total_params = sum(p.numel() for p in model.parameters())
+
+print(f"Trainable parameters: {trainable_params:,}")
+print(f"Total parameters: {total_params:,}")
+
+
 criterion = nn.CrossEntropyLoss()
 
 optimizer = torch.optim.Adam(model.parameters(),lr = config.LEARNING_RATE)

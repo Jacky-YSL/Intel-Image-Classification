@@ -10,9 +10,10 @@ RANDOM_SEED = 42
 
 # 训练
 BATCH_SIZE = 32
-LEARNING_RATE = 5e-4
+LEARNING_RATE = 1e-4
 NUM_EPOCHS = 10
-EXPERIMENT_NAME = "tl_resnet18"
+EXPERIMENT_NAME = "tl_resnet18_lr1e-4"
+
 
 # 保存
 CHECKPOINT_DIR = "checkpoints"

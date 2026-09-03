@@ -1296,3 +1296,620 @@ ImageNet Pretrained ResNet18
 Best Validation Accuracy：
 
 92.20%
+
+
+## Day 15 Frozen Backbone Experiment
+
+实验目的：
+
+在上一轮 ImageNet 预训练 ResNet18 全量微调实验的基础上，
+冻结 ResNet18 的 Backbone，
+仅训练最后的全连接分类层，
+研究冻结预训练特征后模型的分类性能。
+
+本实验与 TL-01 保持相同的训练参数，
+仅改变 Backbone 是否参与训练。
+
+
+### 实验设置
+
+模型：
+
+ResNet18
+
+Pretrained Weights：
+
+ImageNet
+
+Backbone：
+
+冻结
+
+Classifier：
+
+重新初始化，仅训练最后的全连接层
+
+Optimizer：
+
+Adam
+
+Loss：
+
+CrossEntropyLoss
+
+Learning Rate：
+
+5e-4
+
+Batch Size：
+
+32
+
+Epoch：
+
+10
+
+Image Size：
+
+150 × 150
+
+Random Seed：
+
+42
+
+数据预处理：
+
+Resize + ToTensor + ImageNet Normalize
+
+Normalize 参数：
+
+mean = [0.485, 0.456, 0.406]
+
+std = [0.229, 0.224, 0.225]
+
+
+### 参数量分析
+
+Total Parameters：
+
+11,179,590
+
+Trainable Parameters：
+
+3,078
+
+冻结 Backbone 后，
+模型只有最后的全连接分类层参与训练。
+
+分类层结构：
+
+512 → 6
+
+可训练参数量：
+
+512 × 6 + 6 = 3,078
+
+
+### 实验结果
+
+Best Validation Accuracy：
+
+89.99%
+
+Best Epoch：
+
+7
+
+Best Validation Loss：
+
+0.2885
+
+Best Validation Loss Epoch：
+
+8
+
+Final Training Accuracy：
+
+89.30%
+
+Final Validation Accuracy：
+
+88.71%
+
+
+### 与 TL-01 对比
+
+TL-01：
+
+ImageNet 预训练 ResNet18 + 全量微调
+
+Best Validation Accuracy：
+
+92.20%
+
+
+TL-02：
+
+ImageNet 预训练 ResNet18 + 冻结 Backbone
+
+Best Validation Accuracy：
+
+89.99%
+
+
+性能差异：
+
+89.99% - 92.20% = -2.21%
+
+因此，冻结 Backbone 后，
+验证集准确率比全量微调下降约 2.21 个百分点。
+
+
+### 与从零训练 Baseline 对比
+
+Scratch Baseline：
+
+ResNet18，weights=None
+
+Best Validation Accuracy：
+
+86.75%
+
+
+Frozen Backbone：
+
+ImageNet 预训练 ResNet18
+
+Best Validation Accuracy：
+
+89.99%
+
+
+性能提升：
+
+89.99% - 86.75% = 3.24%
+
+说明即使只训练最后的分类层，
+ImageNet 预训练特征仍然能够明显提升模型性能。
+
+
+### 训练过程分析
+
+模型在训练初期便取得了较高的验证集准确率。
+
+Epoch 1：
+
+Validation Accuracy = 87.57%
+
+Epoch 3：
+
+Validation Accuracy = 89.42%
+
+Epoch 4：
+
+Validation Accuracy = 89.49%
+
+Epoch 7：
+
+Validation Accuracy = 89.99%
+
+之后验证集准确率开始出现一定下降。
+
+Epoch 10：
+
+Validation Accuracy = 88.71%
+
+
+与 TL-01 相比，
+冻结 Backbone 后 Training Accuracy 较低，
+但 Training Accuracy 与 Validation Accuracy 之间的差距较小。
+
+这说明冻结 Backbone 降低了模型的可训练参数量和模型自由度，
+因此在一定程度上减轻了过拟合现象。
+
+
+### 迁移学习分析
+
+与从零训练的 ResNet18 相比，
+冻结 Backbone 后模型的验证集准确率由 86.75%
+提升至 89.99%。
+
+这说明 ImageNet 预训练得到的视觉特征具有较好的迁移能力。
+
+即使不对 Backbone 进行进一步调整，
+预训练模型提取的边缘、纹理、形状以及高级视觉特征
+仍然能够有效用于当前场景分类任务。
+
+
+但是，与全量微调的 TL-01 相比，
+冻结 Backbone 后准确率下降了 2.21 个百分点。
+
+这说明当前 Intel Image Classification 数据集
+与 ImageNet 的数据分布和分类任务存在一定差异。
+
+仅依赖 ImageNet 的固定特征无法达到最优性能，
+模型仍然需要通过微调 Backbone
+学习更加适合当前数据集的特征表示。
+
+
+### 实验结论
+
+冻结 ImageNet 预训练 ResNet18 的 Backbone
+能够取得 89.99% 的最佳验证集准确率，
+相比从零训练的 Baseline 提升 3.24 个百分点。
+
+但是相比全量微调的 TL-01，
+准确率下降了 2.21 个百分点。
+
+因此，在当前数据集和实验条件下：
+
+ImageNet 预训练特征具有明显的迁移价值，
+但仅冻结 Backbone 不能充分发挥预训练模型的性能。
+
+综合实验结果，
+目前仍然采用 ImageNet 预训练 ResNet18
+进行全量微调作为最佳模型方案。
+
+
+### 当前实验总结
+
+| Experiment | Best Val Acc |
+|---|---:|
+| Baseline | 86.75% |
+| RandomHorizontalFlip | 85.36% |
+| RandomResizedCrop | 85.57% |
+| LR = 2e-3 | 85.64% |
+| LR = 1e-3 | 85.43% |
+| LR = 5e-4 | 86.75% |
+| LR = 1e-4 | 83.26% |
+| ColorJitter | 83.18% |
+| Normalize | 86.00% |
+| Transfer Learning - Frozen Backbone | 89.99% |
+| Transfer Learning - Full Fine-tuning | 92.20% |
+
+目前最佳模型：
+
+ImageNet Pretrained ResNet18 + Full Fine-tuning
+
+Best Validation Accuracy：
+
+92.20%
+
+下一步将进一步研究迁移学习中的学习率设置，
+分析较小学习率是否能够减少全量微调后期的过拟合，
+并进一步提升模型的验证集性能。
+
+
+## Day 16 Transfer Learning Learning Rate Experiment
+
+实验目的：
+
+在 ImageNet 预训练 ResNet18 全量微调的基础上，
+进一步研究 Learning Rate 对迁移学习效果的影响。
+
+上一轮全量微调实验使用 Learning Rate = 5e-4，
+本实验将 Learning Rate 降低至 1e-4。
+
+除 Learning Rate 外，
+其他实验条件保持不变，
+采用唯一变量原则进行实验。
+
+
+### 实验设置
+
+模型：
+
+ResNet18
+
+Pretrained Weights：
+
+ImageNet
+
+Backbone：
+
+全量微调
+
+Optimizer：
+
+Adam
+
+Loss：
+
+CrossEntropyLoss
+
+Learning Rate：
+
+1e-4
+
+Batch Size：
+
+32
+
+Epoch：
+
+10
+
+Image Size：
+
+150 × 150
+
+Random Seed：
+
+42
+
+数据预处理：
+
+Resize + ToTensor + ImageNet Normalize
+
+Normalize 参数：
+
+mean = [0.485, 0.456, 0.406]
+
+std = [0.229, 0.224, 0.225]
+
+
+### 参数量分析
+
+Total Parameters：
+
+11,179,590
+
+Trainable Parameters：
+
+11,179,590
+
+说明本实验为全量微调，
+ResNet18 的 Backbone 和分类层均参与训练。
+
+
+### 实验结果
+
+Best Validation Accuracy：
+
+93.09%
+
+Best Epoch：
+
+8
+
+Best Validation Loss：
+
+0.2067
+
+Best Validation Loss Epoch：
+
+1
+
+Final Training Accuracy：
+
+99.17%
+
+Final Validation Accuracy：
+
+92.41%
+
+
+### 与 TL-01 对比
+
+TL-01：
+
+ImageNet Pretrained ResNet18 + Full Fine-tuning
+
+Learning Rate：
+
+5e-4
+
+Best Validation Accuracy：
+
+92.20%
+
+
+TL-03：
+
+ImageNet Pretrained ResNet18 + Full Fine-tuning
+
+Learning Rate：
+
+1e-4
+
+Best Validation Accuracy：
+
+93.09%
+
+
+性能提升：
+
+93.09% - 92.20% = 0.89%
+
+
+降低 Learning Rate 后，
+最佳验证集准确率提升了 0.89 个百分点。
+
+
+### 与从零训练 Baseline 对比
+
+Scratch Baseline：
+
+ResNet18，weights=None
+
+Best Validation Accuracy：
+
+86.75%
+
+
+TL-03：
+
+ImageNet Pretrained ResNet18 + Full Fine-tuning
+
+Best Validation Accuracy：
+
+93.09%
+
+
+性能提升：
+
+93.09% - 86.75% = 6.34%
+
+
+说明 ImageNet 预训练结合合适的微调学习率，
+能够显著提升模型性能。
+
+
+### 训练过程分析
+
+模型在训练初期便取得了较高的验证集准确率。
+
+Epoch 1：
+
+Train Accuracy = 88.99%
+
+Validation Accuracy = 92.55%
+
+Epoch 3：
+
+Train Accuracy = 98.03%
+
+Validation Accuracy = 92.91%
+
+Epoch 8：
+
+Train Accuracy = 99.06%
+
+Validation Accuracy = 93.09%
+
+
+Epoch 8 达到最高验证集准确率 93.09%。
+
+之后：
+
+Epoch 9：
+
+Validation Accuracy = 91.09%
+
+Epoch 10：
+
+Validation Accuracy = 92.41%
+
+
+说明模型在训练后期出现一定程度的验证集波动。
+
+
+### 过拟合分析
+
+随着训练进行，
+Training Accuracy 快速提升至接近 100%，
+而 Validation Accuracy 提升相对有限。
+
+例如 Epoch 8：
+
+Training Accuracy：
+
+99.06%
+
+Validation Accuracy：
+
+93.09%
+
+
+训练集与验证集之间存在约 5.97 个百分点的差距。
+
+因此模型仍然存在一定程度的过拟合。
+
+但是相比 TL-01，
+降低 Learning Rate 后模型取得了更高的最佳验证集准确率。
+
+因此可以认为较小的 Learning Rate
+在当前实验设置下更加适合 ImageNet 预训练模型的全量微调。
+
+
+### Validation Loss 与 Validation Accuracy
+
+本实验中，
+Best Validation Loss 与 Best Validation Accuracy
+并未出现在同一个 Epoch。
+
+Best Validation Loss：
+
+0.2067
+
+对应 Epoch：
+
+1
+
+
+Best Validation Accuracy：
+
+93.09%
+
+对应 Epoch：
+
+8
+
+
+这说明 CrossEntropyLoss 与 Accuracy 衡量的是不同方面。
+
+Validation Loss 不仅考虑预测类别是否正确，
+还与模型预测概率的置信程度有关。
+
+因此最低 Validation Loss
+并不一定对应最高 Validation Accuracy。
+
+
+### 实验结论
+
+在 ImageNet 预训练 ResNet18 全量微调的条件下，
+将 Learning Rate 从 5e-4 降低至 1e-4 后，
+最佳验证集准确率由 92.20% 提升至 93.09%。
+
+性能提升：
+
+0.89 个百分点。
+
+
+说明在当前数据集和训练条件下，
+较小的 Learning Rate 更适合对 ImageNet 预训练模型进行全量微调。
+
+但是模型训练后期仍存在明显的过拟合和验证集波动，
+因此后续还需要进一步进行错误分析，
+研究模型主要在哪些类别上出现预测错误。
+
+
+### 当前实验总结
+
+| Experiment | Best Val Acc |
+|---|---:|
+| Baseline | 86.75% |
+| RandomHorizontalFlip | 85.36% |
+| RandomResizedCrop | 85.57% |
+| LR = 2e-3 | 85.64% |
+| LR = 1e-3 | 85.43% |
+| LR = 5e-4 | 86.75% |
+| LR = 1e-4 | 83.26% |
+| ColorJitter | 83.18% |
+| Normalize | 86.00% |
+| TL-02 Frozen Backbone | 89.99% |
+| TL-01 Full Fine-tuning, LR=5e-4 | 92.20% |
+| TL-03 Full Fine-tuning, LR=1e-4 | 93.09% |
+
+目前最佳模型：
+
+ImageNet Pretrained ResNet18 + Full Fine-tuning
+
+Learning Rate：
+
+1e-4
+
+Best Validation Accuracy：
+
+93.09%
+
+Best Epoch：
+
+8
+
+
+下一步：
+
+基于当前最佳模型进行 Confusion Matrix、
+Classification Report 和错误样本分析，
+进一步确定模型性能瓶颈。
