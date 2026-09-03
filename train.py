@@ -25,7 +25,7 @@ optimizer = torch.optim.Adam(model.parameters(),lr = config.LEARNING_RATE)
 
 best_acc = 0
 
-model_path = f"checkpoints/lr_{config.LEARNING_RATE}_best.pth"
+model_path = f"checkpoints/lr_{config.EXPERIMENT_NAME}_best.pth"
 
 train_losses = []
 train_accs = []
@@ -62,7 +62,7 @@ log = pd.DataFrame({
     "val_loss":val_losses,
     "val_acc":val_accs
 })
-log_path = f"outputs/logs/training_log_lr_{config.LEARNING_RATE}.csv"
+log_path = f"outputs/logs/training_log_lr_{config.EXPERIMENT_NAME}.csv"
 log.to_csv(log_path,index = False)
 
 log = pd.read_csv(log_path)
@@ -74,7 +74,7 @@ plt.ylabel("Loss")
 plt.grid()
 plt.legend()
 plt.savefig(
-    "outputs/figures/training_loss.png",
+    f"outputs/figures/{config.EXPERIMENT_NAME}_loss.png",
     dpi = 300,
     bbox_inches = "tight"
     )
@@ -88,9 +88,7 @@ plt.ylabel("Accuracy")
 plt.grid()
 plt.legend()
 plt.savefig(
-    "outputs/figures/training_acc.png",
-    dpi = 300,
-    bbox_inches = "tight"
-    )
-plt.close()
-
+    f"outputs/figures/{config.EXPERIMENT_NAME}_acc.png",
+    dpi=300,
+    bbox_inches="tight"
+     )

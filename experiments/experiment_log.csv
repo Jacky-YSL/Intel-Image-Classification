@@ -1,0 +1,10 @@
+experiment,transform,learning_rate,batch_size,epochs,best_val,best_val_loss,macro_f1,notes
+Baseline-Original,Resize+ToTensor,1e-3,32,10,0.8571,0.4055,?,原始基准模型
+Exp-02,Resize+RandomHorizontalFlip+ToTensor,1e-3,32,10,0.8536,0.4232,?,RandomHorizontalFlip未提升验证集性能
+Exp-03,RandomResizedCrop+ToTensor,1e-3,32,10,0.8557,0.4220,?,RandomResizedCrop未超过原始Baseline
+LR-2e-3,Resize+ToTensor,2e-3,32,10,0.8564,0.4166,?,学习率较大，验证集波动明显
+LR-1e-3,Resize+ToTensor,1e-3,32,10,0.8543,0.4025,?,重新确认1e-3学习率表现
+LR-5e-4,Resize+ToTensor,5e-4,32,10,0.8675,0.3766,?,当前最佳学习率实验结果，作为后续实验基准
+LR-1e-4,Resize+ToTensor,1e-4,32,10,0.8326,0.5119,?,学习率较小，10个epoch内收敛速度较慢
+ColorJitter-LR5e-4,Resize+ColorJitter+ToTensor,5e-4,32,10,0.8318,0.4729,?,加入ColorJitter后未超过LR=5e-4基准，验证集波动明显
+Normalize-TrainStats,Resize+Normalize+ToTensor,5e-4,32,10,0.8600,0.3887,?,使用训练集统计得到的mean/std，未超过LR=5e-4基准

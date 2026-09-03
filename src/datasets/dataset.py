@@ -9,23 +9,31 @@ def create_dataloader():
 
     train_transform = transforms.Compose([
         transforms.Resize((config.IMAGE_SIZE,config.IMAGE_SIZE)),
-        transforms.ColorJitter(
-            brightness = 0.2,
-            contrast = 0.2,
-            saturation = 0.2
-        ),
+        #transforms.ColorJitter(
+            #brightness = 0.2,
+            #contrast = 0.2,
+            #saturation = 0.2
+        #),
         #transforms.RandomResizedCrop(
         #   config.IMAGE_SIZE,
         #    scale = (0.8,1.0)
         #    ),
         #transforms.RandomHorizontalFlip(),
-        transforms.ToTensor()
+        transforms.ToTensor(),
+        transforms.Normalize(
+            mean=[0.4308, 0.4577, 0.4541],
+            std=[0.2691, 0.2676, 0.2980]
+        )
     ])
     #定义验证集transform
 
     val_transform = transforms.Compose([
         transforms.Resize((config.IMAGE_SIZE,config.IMAGE_SIZE)),
-        transforms.ToTensor()
+        transforms.ToTensor(),
+        transforms.Normalize(
+           mean=[0.4308, 0.4577, 0.4541],
+            std=[0.2691, 0.2676, 0.2980]
+        )
     ])
 
     #创建两个ImageFolder

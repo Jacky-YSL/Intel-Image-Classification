@@ -941,3 +941,168 @@ brightness=0.2、contrast=0.2、saturation=0.2
 
 后续将重点分析模型训练稳定性，
 并进一步研究学习率、模型泛化能力以及数据集标签质量等问题。
+
+
+## Day 13 Normalize Experiment
+
+实验目的：
+
+在当前最佳学习率 LR=5e-4 的基础上，
+仅增加 Normalize 输入标准化，
+研究输入数据标准化是否能够提升模型的泛化能力。
+
+采用单变量实验原则，
+除 Normalize 外，其余训练参数保持不变。
+
+
+### 实验设置
+
+模型：
+
+ResNet18
+
+Optimizer：
+
+Adam
+
+Loss：
+
+CrossEntropyLoss
+
+Learning Rate：
+
+5e-4
+
+Batch Size：
+
+32
+
+Epoch：
+
+10
+
+Image Size：
+
+150 × 150
+
+Random Seed：
+
+42
+
+数据预处理：
+
+Resize + ToTensor + Normalize
+
+Normalize 参数：
+
+mean = [0.4308, 0.4577, 0.4541]
+
+std = [0.2691, 0.2676, 0.2980]
+
+其中 Mean 和 Std 仅使用训练集 11227 张图像计算，
+避免使用验证集数据造成数据泄漏。
+
+
+### 实验结果
+
+Best Validation Accuracy：
+
+86.00%
+
+Best Epoch：
+
+10
+
+Best Validation Loss：
+
+0.3887
+
+Final Training Accuracy：
+
+91.32%
+
+Final Validation Accuracy：
+
+86.00%
+
+
+### 与 Baseline 对比
+
+Baseline Best Validation Accuracy：
+
+86.75%
+
+Normalize Best Validation Accuracy：
+
+86.00%
+
+性能变化：
+
+86.00% - 86.75% = -0.75%
+
+因此，在当前实验条件下，
+Normalize 未能提升模型的验证集准确率。
+
+
+### 训练过程分析
+
+训练过程中 Training Accuracy 持续提高，
+从 67.96% 提升至 91.32%。
+
+然而 Validation Accuracy 存在较明显波动。
+
+其中 Epoch 3 的 Validation Loss 达到 1.1612，
+Validation Accuracy 降至 64.16%，
+随后 Validation Accuracy 又逐渐恢复。
+
+Epoch 9 的 Validation Accuracy 再次下降至 79.55%，
+Epoch 10 最终恢复至 86.00%。
+
+这说明加入 Normalize 后，
+模型的训练集性能持续提升，
+但验证集表现仍存在一定的不稳定性。
+
+同时 Training Accuracy 与 Validation Accuracy
+之间逐渐出现一定差距，
+说明模型存在一定的过拟合趋势。
+
+
+### 实验结论
+
+在当前数据集和训练条件下，
+使用训练集统计得到的 Normalize 参数：
+
+mean = [0.4308, 0.4577, 0.4541]
+
+std = [0.2691, 0.2676, 0.2980]
+
+没有带来性能提升。
+
+与 Baseline 相比，
+最佳验证准确率下降约 0.75 个百分点。
+
+因此当前阶段不采用 Normalize
+作为最终输入预处理方案。
+
+
+### 当前实验总结
+
+目前完成的主要实验结果：
+
+| Experiment | Best Val Acc |
+|---|---:|
+| Baseline | 86.75% |
+| RandomHorizontalFlip | 85.36% |
+| RandomResizedCrop | 85.57% |
+| ColorJitter | 83.18% |
+| Normalize | 86.00% |
+
+当前最佳方案仍然是 Baseline。
+
+目前的实验结果表明，
+简单的数据增强和输入标准化
+均没有超过当前最佳 Baseline。
+
+后续将结合前面的混淆矩阵和错误样本分析，
+重点研究模型泛化能力、
+类别混淆以及数据集标签质量等问题。
