@@ -1913,3 +1913,61 @@ Best Epoch：
 基于当前最佳模型进行 Confusion Matrix、
 Classification Report 和错误样本分析，
 进一步确定模型性能瓶颈。
+
+
+## Day17 Error Analysis：TL-03 错误样本与置信度分析
+
+### 分析目的
+
+对当前最佳模型 TL-03（ImageNet 预训练 ResNet18，Full Fine-tuning，
+学习率 1e-4）的验证集错误样本进行进一步分析，重点研究
+Glacier 与 Mountain 之间的分类混淆问题。
+
+### 混淆矩阵结果
+
+Glacier → Mountain：61
+Mountain → Glacier：27
+
+其中 Glacier → Mountain 是当前最主要的错误类型。
+
+### 置信度分析
+
+Glacier → Mountain：
+
+- 错误数量：61
+- 平均预测 Mountain 置信度：91.39%
+- 平均真实 Glacier 置信度：7.50%
+- 最大预测 Mountain 置信度：100%
+- 最低预测 Mountain 置信度：60.78%
+
+Mountain → Glacier：
+
+- 错误数量：27
+- 平均预测 Glacier 置信度：86.02%
+- 平均真实 Mountain 置信度：9.80%
+- 最大预测 Glacier 置信度：100%
+- 最低预测 Glacier 置信度：51.78%
+
+### 错误样本观察
+
+对 Glacier → Mountain 错误样本进行可视化后发现：
+
+1. 部分 Glacier 样本具有明显的 Mountain 外观特征，例如山体、
+   山谷、湖泊和少量积雪，类别边界较为模糊。
+2. 部分样本具有明显的冰川特征，但模型仍然以较高置信度预测为 Mountain，
+   说明模型对 Glacier 特征的学习仍然不足。
+3. Glacier → Mountain 的错误具有明显的不对称性，
+   说明模型存在一定的 Mountain 偏向。
+4. 数据集中 Glacier 类内部存在较大的视觉差异，同时与 Mountain
+   类存在较强的视觉重叠。
+
+### 分析结论
+
+当前模型的主要性能瓶颈集中在 Glacier 与 Mountain 的区分。
+
+结合错误样本观察，推测较低输入分辨率可能导致部分冰川纹理、
+雪冰结构以及局部空间信息损失。
+
+因此下一阶段设计 TL-04 实验，尝试将输入图像尺寸从 150×150
+提高到 224×224，其余训练条件保持不变，以验证更高输入分辨率
+是否能够改善 Glacier 与 Mountain 的分类性能。

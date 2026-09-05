@@ -8,8 +8,12 @@ from sklearn.metrics import classification_report
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 model = create_model().to(device)
-model.load_state_dict(torch.load("checkpoints/lr_0.0005_best.pth",map_location=device))
+model.load_state_dict(torch.load("checkpoints/lr_tl_resnet18_lr1e-4_best.pth",map_location=device))
 model.eval()
+
+print("Loaded model: TL-03")
+print("Best Validation Accuracy: 93.09%")
+
 all_labels = []
 all_predictions = []
 train_loader,val_loader = create_dataloader()
@@ -43,15 +47,32 @@ plt.xlabel("Predicted")
 plt.ylabel("True")
 plt.title("Confusion Matrix")
 plt.savefig(
-    "outputs/figures/confusion_matrix.png",
+    "outputs/figures/confusion_matrix_tl03.png",
     dpi = 300,
     bbox_inches = "tight"
 )
 plt.close()
+
+# =========================
+# 7. Classification Report
+# =========================
+
+print("\nClassification Report:\n")
+
 print(
     classification_report(
         all_labels,
         all_predictions,
-        target_names=class_names
+        target_names=class_names,
+        digits=4
     )
 )
+
+
+# =========================
+# 8. Print Confusion Matrix
+# =========================
+
+print("\nConfusion Matrix:\n")
+
+print(cm)
