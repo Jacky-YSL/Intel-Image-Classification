@@ -1971,3 +1971,198 @@ Mountain → Glacier：
 因此下一阶段设计 TL-04 实验，尝试将输入图像尺寸从 150×150
 提高到 224×224，其余训练条件保持不变，以验证更高输入分辨率
 是否能够改善 Glacier 与 Mountain 的分类性能。
+
+
+## Day18 TL-03 vs TL-04：输入图像尺寸实验
+
+### 1. 实验目的
+
+在前面的迁移学习实验中，已经确定：
+
+- 使用 ImageNet 预训练 ResNet18
+- 对整个网络进行 Fine-tuning
+- 学习率设置为 1e-4
+
+在此基础上，本轮实验进一步研究输入图像尺寸对模型性能的影响。
+
+本实验比较：
+
+- TL-03：150×150
+- TL-04：224×224
+
+除输入图像尺寸外，其余主要实验条件保持一致，因此采用控制变量法分析输入分辨率的影响。
+
+---
+
+### 2. 实验设置
+
+| 参数 | TL-03 | TL-04 |
+|---|---|---|
+| Model | ResNet18 | ResNet18 |
+| Pretrained | ImageNet | ImageNet |
+| Fine-tuning | Full Fine-tuning | Full Fine-tuning |
+| Image Size | 150×150 | 224×224 |
+| Optimizer | Adam | Adam |
+| Learning Rate | 1e-4 | 1e-4 |
+| Batch Size | 32 | 32 |
+| Epochs | 10 | 10 |
+| Loss | CrossEntropyLoss | CrossEntropyLoss |
+| Random Seed | 42 | 42 |
+
+本实验唯一改变的主要变量为输入图像尺寸。
+
+---
+
+### 3. 实验结果
+
+#### TL-03：150×150
+
+- Best Validation Accuracy：93.20%
+- Best Validation Loss：0.2083
+- Final Train Accuracy：99.53%
+- Final Validation Accuracy：92.06%
+- Best Accuracy 出现在 Epoch 3
+
+#### TL-04：224×224
+
+- Best Validation Accuracy：93.84%
+- Best Validation Loss：0.2071
+- Final Train Accuracy：99.27%
+- Final Validation Accuracy：92.98%
+- Best Accuracy 出现在 Epoch 7
+
+---
+
+### 4. 总体结果对比
+
+| 指标 | TL-03 | TL-04 | 变化 |
+|---|---:|---:|---:|
+| Best Val Acc | 93.20% | 93.84% | +0.64 pp |
+| Best Val Loss | 0.2083 | 0.2071 | -0.0012 |
+| Final Train Acc | 99.53% | 99.27% | -0.26 pp |
+| Final Val Acc | 92.06% | 92.98% | +0.92 pp |
+| 错误样本数 | 191 | 173 | -18 |
+
+输入尺寸从 150×150 提高到 224×224 后，最佳验证集准确率提高了 0.64 个百分点。
+
+验证集错误样本由 191 个下降至 173 个，减少 18 个。
+
+---
+
+### 5. 错误分析
+
+为了进一步分析输入尺寸变化带来的影响，对两个模型的验证集预测错误进行了分析。
+
+#### Glacier → Mountain
+
+| 指标 | TL-03 | TL-04 |
+|---|---:|---:|
+| 错误数量 | 49 | 44 |
+| 平均预测置信度 | 0.8383 | 0.8842 |
+| 平均真实类别置信度 | 0.1439 | 0.1131 |
+
+Glacier → Mountain 错误由 49 个下降至 44 个。
+
+#### Mountain → Glacier
+
+| 指标 | TL-03 | TL-04 |
+|---|---:|---:|
+| 错误数量 | 49 | 40 |
+| 平均预测置信度 | 0.8364 | 0.8519 |
+| 平均真实类别置信度 | 0.1350 | 0.1339 |
+
+Mountain → Glacier 错误由 49 个下降至 40 个。
+
+因此 Glacier 与 Mountain 两个类别之间的双向错误：
+
+
+TL-03：49 + 49 = 98
+TL-04：44 + 40 = 84
+总共减少 14 个错误，相对减少约 14.3%。
+
+6. 其他类别错误分析
+
+输入尺寸变化并没有使所有类别的错误都下降。
+
+例如：
+
+Buildings → Street：22 → 26
+Street → Buildings：24 → 16
+
+两者双向错误总数：
+
+46 → 42
+
+总体略有下降，但错误方向发生了重新分布。
+
+另外：
+
+Sea → Mountain：8 → 12
+
+该错误反而有所增加。
+
+这说明提高输入分辨率并不能解决所有类别之间的语义混淆。
+
+7. 对置信度结果的理解
+
+一个值得注意的现象是，虽然 Glacier → Mountain 的错误数量从 49 降到了 44，但剩余错误样本的平均预测置信度却从 0.8383 提高到了 0.8842。
+
+这说明 224×224 输入能够帮助模型纠正一部分错误，但对于仍然难以判断的样本，模型依然可能非常自信地做出错误预测。
+
+因此，该问题并不仅仅是输入分辨率不足，还可能与以下因素有关：
+
+Glacier 与 Mountain 类别本身具有较高的视觉相似性；
+部分图像存在类别边界模糊的问题；
+数据集中可能存在一定程度的标签噪声；
+模型对某些视觉特征形成了系统性的类别偏差。
+
+因此，不能简单认为继续提高分辨率就可以彻底解决该问题。
+
+8. 实验结论
+
+本实验采用控制变量法研究输入图像尺寸对迁移学习 ResNet18 性能的影响。
+
+将输入尺寸从 150×150 提高至 224×224 后：
+
+Best Validation Accuracy 从 93.20% 提升至 93.84%；
+验证集错误数量从 191 降至 173；
+Glacier → Mountain 错误从 49 降至 44；
+Mountain → Glacier 错误从 49 降至 40；
+Glacier ↔ Mountain 双向错误从 98 降至 84。
+
+实验表明，提高输入图像分辨率能够在一定程度上提升模型性能，并减少部分细粒度类别之间的混淆。
+
+但是提升幅度有限，且部分类别的错误数量出现重新分布，同时错误样本仍然存在较高的预测置信度。因此，目前模型性能的主要瓶颈可能已经从单纯的输入分辨率问题，逐渐转向类别间视觉相似性、数据质量以及模型判别特征不足等问题。
+
+当前最佳模型为：
+
+TL-04
+ResNet18 + ImageNet Pretrained
+Full Fine-tuning
+Learning Rate = 1e-4
+Image Size = 224×224
+Best Validation Accuracy = 93.84%
+9. 当前阶段总结
+
+目前实验路线：
+
+Baseline
+→ Learning Rate
+→ Data Augmentation
+→ Normalization
+→ Transfer Learning
+→ Frozen Backbone
+→ Full Fine-tuning
+→ Transfer Learning Learning Rate
+→ Error Analysis
+→ Input Resolution
+
+当前最佳验证集准确率：
+
+93.84%
+
+当前最主要的错误类型：
+
+Glacier ↔ Mountain
+
+下一阶段应针对当前主要错误来源进行进一步实验，而不是继续无目的地调整输入尺寸或学习率。

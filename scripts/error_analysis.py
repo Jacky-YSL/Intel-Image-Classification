@@ -1,6 +1,7 @@
 import os
 import csv
 import torch
+import config
 import matplotlib.pyplot as plt
 
 from src.models.resnet import create_model
@@ -16,6 +17,8 @@ device = torch.device(
 )
 
 print(f"Using {device} device")
+print(f"Experiment: {config.EXPERIMENT_NAME}")
+print(f"Image Size: {config.IMAGE_SIZE}")
 
 
 # =========================
@@ -33,17 +36,22 @@ class_names = val_loader.dataset.dataset.classes
 
 model = create_model().to(device)
 
+model_path = (
+    f"checkpoints/"
+    f"lr_{config.EXPERIMENT_NAME}_best.pth"
+)
+
 model.load_state_dict(
     torch.load(
-        "checkpoints/lr_tl_resnet18_lr1e-4_best.pth",
+        model_path,
         map_location=device
     )
 )
 
 model.eval()
 
-print("Loaded model: TL-03")
-print("Best Validation Accuracy: 93.09%")
+print(f"Loaded model: {config.EXPERIMENT_NAME}")
+print(f"Checkpoint: {model_path}")
 
 
 # =========================
@@ -77,7 +85,7 @@ with torch.no_grad():
 
         outputs = model(images)
 
-        # Softmax 转换成概率
+        # Softmax 概率
         probabilities = torch.softmax(
             outputs,
             dim=1
@@ -90,6 +98,7 @@ with torch.no_grad():
             dim=1
         )
 
+        # Top-1 预测
         _, predictions = torch.max(
             outputs,
             dim=1
@@ -127,19 +136,26 @@ with torch.no_grad():
 
                     "pred": pred_label,
 
-                    "pred_confidence": pred_confidence,
+                    "pred_confidence":
+                        pred_confidence,
 
-                    "true_confidence": true_confidence,
+                    "true_confidence":
+                        true_confidence,
 
-                    "top1_class": top1_label,
+                    "top1_class":
+                        top1_label,
 
-                    "top1_confidence": top1_prob,
+                    "top1_confidence":
+                        top1_prob,
 
-                    "top2_class": top2_label,
+                    "top2_class":
+                        top2_label,
 
-                    "top2_confidence": top2_prob,
+                    "top2_confidence":
+                        top2_prob,
 
-                    "path": image_paths[dataset_index]
+                    "path":
+                        image_paths[dataset_index]
                 })
 
         current_index += len(labels)
@@ -277,7 +293,10 @@ analyze_confidence(
 # 10. 创建输出目录
 # =========================
 
-output_dir = "outputs/error_analysis"
+output_dir = (
+    f"outputs/error_analysis/"
+    f"{config.EXPERIMENT_NAME}"
+)
 
 os.makedirs(
     output_dir,
@@ -452,7 +471,7 @@ for error_type, count in top_errors:
 
 
 # =========================
-# 14. 专门提取 Glacier -> Mountain
+# 14. 提取 Glacier -> Mountain
 # =========================
 
 glacier_mountain_errors = [
@@ -495,7 +514,7 @@ low_confidence_errors = sorted(
 
 
 # =========================
-# 17. 高置信度错误可视化函数
+# 17. 可视化函数
 # =========================
 
 def visualize_confidence_errors(
@@ -527,9 +546,9 @@ def visualize_confidence_errors(
         axes[i].imshow(image)
 
         axes[i].set_title(
-            f"Mountain: "
+            f"Pred: Mountain "
             f"{error['pred_confidence']:.2f}\n"
-            f"Glacier: "
+            f"True: Glacier "
             f"{error['true_confidence']:.2f}"
         )
 
@@ -632,7 +651,8 @@ with open(
 print("\nError analysis completed.")
 
 print(
-    f"Confidence CSV saved to: {csv_path}"
+    f"Confidence CSV saved to: "
+    f"{csv_path}"
 )
 
 print(

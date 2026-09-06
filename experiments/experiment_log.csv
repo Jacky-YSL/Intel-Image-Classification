@@ -10,4 +10,5 @@ ColorJitter-LR5e-4,Resize+ColorJitter+ToTensor,5e-4,32,10,0.8318,0.4729,?,加入
 Normalize-TrainStats,Resize+Normalize+ToTensor,5e-4,32,10,0.8600,0.3887,?,使用训练集统计得到的mean/std，未超过LR=5e-4基准
 TransferLearning-ResNet18,Resize+ImageNetNormalize,5e-4,32,10,0.9220,0.2627,?,ImageNet预训练ResNet18，全量微调，明显超过从零训练Baseline
 TL-02-Frozen-Backbone,Resize+ImageNetNormalize,5e-4,32,10,0.8999,0.2885,?,ImageNet预训练ResNet18，冻结Backbone，仅训练最后分类层
-TL-03-Full-FT-LR1e-4,Resize+ImageNetNormalize,1e-4,32,10,0.9309,0.2067,?,ImageNet预训练ResNet18，全量微调，学习率1e-4
+TL-03-Full-FT-LRTL-03-Full-FT-LR1e-4,Resize150+ImageNetNormalize,1e-4,32,10,0.9320,0.2083,0.9320,ImageNet预训练ResNet18，全量微调，150×150输入，当前迁移学习基准
+TL-04-Input224,Resize224+ImageNetNormalize,1e-4,32,10,0.9384,0.2071,0.9384,在TL-03基础上仅将输入尺寸从150×150提高至224×224，验证集准确率提升0.64个百分点
