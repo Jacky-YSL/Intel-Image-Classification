@@ -2166,3 +2166,213 @@ Baseline
 Glacier ↔ Mountain
 
 下一阶段应针对当前主要错误来源进行进一步实验，而不是继续无目的地调整输入尺寸或学习率。
+
+
+## Day 19：数据增强与学习率调度实验
+
+## 1. 实验目的
+
+在 TL-04 的基础上进一步研究模型的泛化能力。
+
+TL-04 使用 ImageNet 预训练 ResNet18，在 224×224 输入尺寸、学习率 1e-4、Full Fine-tuning 的条件下取得了当前最佳验证集准确率 93.84%。
+
+由于模型训练集准确率已经接近 99%，而验证集准确率仍存在一定波动，因此推测模型存在一定程度的过拟合或泛化能力不足。
+
+本阶段分别尝试三种数据增强方法以及一种学习率调度方法，并采用控制变量原则，每次只改变一个因素。
+
+---
+
+## 2. 实验基准
+
+基准模型：
+
+- 模型：ImageNet 预训练 ResNet18
+- 微调方式：Full Fine-tuning
+- 输入尺寸：224×224
+- Batch Size：32
+- Learning Rate：1e-4
+- Optimizer：Adam
+- Loss：CrossEntropyLoss
+- Epochs：10
+- Random Seed：42
+- 数据预处理：Resize + ToTensor + ImageNet Normalize
+- Best Val Acc：93.84%
+
+---
+
+## 3. TL-05：RandomHorizontalFlip
+
+### 实验设置
+
+在 TL-04 基础上，仅加入：
+
+```python
+transforms.RandomHorizontalFlip(p=0.5)
+
+其他训练参数保持不变。
+
+实验结果
+Best Val Acc：93.44%
+Best Val Loss：0.2049
+Best Val Acc 出现在 Epoch 6
+
+与 TL-04 相比：
+
+93.84% → 93.44%
+
+下降 0.40 个百分点。
+
+分析
+
+RandomHorizontalFlip 没有提升模型在验证集上的分类性能。
+
+虽然水平翻转通常不会改变自然场景的类别，但对于建筑、街道以及山地等场景，翻转可能会改变部分空间结构和视觉上下文。
+
+本实验结果表明，在当前模型和数据集设置下，RandomHorizontalFlip 并没有带来明显的泛化收益。
+
+结论
+
+RandomHorizontalFlip 未能超过 TL-04，因此不作为当前最佳模型的增强策略。
+
+4. TL-06：RandomResizedCrop
+实验设置
+
+在 TL-04 基础上，仅将训练集预处理修改为 RandomResizedCrop：
+
+transforms.RandomResizedCrop(
+    config.IMAGE_SIZE,
+    scale=(0.8, 1.0)
+)
+
+其他训练参数保持不变。
+
+实验结果
+Best Val Acc：93.48%
+Best Val Loss：0.2012
+Best Val Acc 出现在 Epoch 9
+Best Val Loss 出现在 Epoch 2
+
+与 TL-04 相比：
+
+93.84% → 93.48%
+
+下降 0.36 个百分点。
+
+分析
+
+RandomResizedCrop 的 Best Val Loss 达到 0.2012，低于 TL-04 的 0.2071，但验证集准确率仍然低于 TL-04。
+
+这说明损失函数下降并不一定意味着分类准确率同步提升。
+
+从整体结果来看，RandomResizedCrop 没有改善当前模型的最终分类性能。
+
+结论
+
+RandomResizedCrop 未能超过 TL-04，因此暂不采用该增强策略。
+
+5. TL-07：RandomAffine
+实验设置
+
+在 TL-04 基础上，仅加入轻度 RandomAffine：
+
+transforms.RandomAffine(
+    degrees=10,
+    translate=(0.05, 0.05),
+    scale=(0.95, 1.05)
+)
+
+其他训练参数保持不变。
+
+实验结果
+Best Val Acc：93.30%
+Best Val Loss：0.2000
+Best Val Acc 出现在 Epoch 4 和 Epoch 9
+Best Val Loss 出现在 Epoch 3
+
+与 TL-04 相比：
+
+93.84% → 93.30%
+
+下降 0.54 个百分点。
+
+分析
+
+RandomAffine 对图像进行了旋转、平移和尺度变化，但在当前数据集和模型设置下没有带来更好的验证集性能。
+
+虽然 Best Val Loss 达到 0.2000，但准确率仍低于无增强模型，说明增加几何扰动并没有改善分类性能。
+
+结论
+
+RandomAffine 未能超过 TL-04，暂不采用。
+
+6. TL-08：StepLR 学习率调度
+实验目的
+
+前面的训练结果显示，模型训练集准确率持续提高，但验证集准确率在后期出现明显波动。
+
+因此尝试使用 StepLR，在训练过程中降低学习率，以观察是否能够改善后期泛化性能。
+
+实验设置
+
+仅增加：
+
+scheduler = torch.optim.lr_scheduler.StepLR(
+    optimizer,
+    step_size=5,
+    gamma=0.1
+)
+
+学习率变化：
+
+Epoch 1～5：1e-4
+Epoch 6～10：1e-5
+
+其他参数与 TL-04 保持一致。
+
+实验结果
+Best Val Acc：93.44%
+Best Val Loss：0.2130
+Best Val Acc 出现在 Epoch 3
+
+与 TL-04 相比：
+
+93.84% → 93.44%
+
+下降 0.40 个百分点。
+
+分析
+
+StepLR 没有提升验证集性能。
+
+值得注意的是，模型在 Epoch 3 已经取得 93.44%的最高验证准确率，而降低学习率后验证集性能没有进一步提升，后期甚至出现明显下降。
+
+因此，当前实验结果不支持“降低后期学习率可以改善模型泛化性能”的假设。
+
+结论
+
+StepLR 未能超过固定学习率的 TL-04，因此当前阶段继续使用固定学习率 1e-4。
+
+7. 实验结果对比
+实验	主要变化	Best Val Acc	Best Val Loss	相比 TL-04
+TL-04	无增强，固定 LR	93.84%	0.2071	—
+TL-05	RandomHorizontalFlip	93.44%	0.2049	-0.40 pp
+TL-06	RandomResizedCrop	93.48%	0.2012	-0.36 pp
+TL-07	RandomAffine	93.30%	0.2000	-0.54 pp
+TL-08	StepLR	93.44%	0.2130	-0.40 pp
+8. 阶段性结论
+
+本阶段分别尝试了 RandomHorizontalFlip、RandomResizedCrop、RandomAffine 和 StepLR。
+
+四种策略均未超过 TL-04 的 93.84% 验证集准确率。
+
+其中 RandomResizedCrop 和 RandomAffine 虽然取得了较低的 Best Val Loss，但验证集准确率仍低于 TL-04，说明单独观察 Loss 并不能判断模型分类性能是否得到提升。
+
+综合实验结果，目前最优模型仍然是：
+
+ImageNet 预训练 ResNet18 + Full Fine-tuning + 224×224 + Adam + LR=1e-4
+
+Best Val Acc：
+
+93.84%
+
+因此，当前阶段不再继续无目的地堆叠常规数据增强，而是将重点转向模型错误分析、泛化问题以及针对主要错误类别的进一步优化

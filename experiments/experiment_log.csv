@@ -12,3 +12,7 @@ TransferLearning-ResNet18,Resize+ImageNetNormalize,5e-4,32,10,0.9220,0.2627,?,Im
 TL-02-Frozen-Backbone,Resize+ImageNetNormalize,5e-4,32,10,0.8999,0.2885,?,ImageNet预训练ResNet18，冻结Backbone，仅训练最后分类层
 TL-03-Full-FT-LRTL-03-Full-FT-LR1e-4,Resize150+ImageNetNormalize,1e-4,32,10,0.9320,0.2083,0.9320,ImageNet预训练ResNet18，全量微调，150×150输入，当前迁移学习基准
 TL-04-Input224,Resize224+ImageNetNormalize,1e-4,32,10,0.9384,0.2071,0.9384,在TL-03基础上仅将输入尺寸从150×150提高至224×224，验证集准确率提升0.64个百分点
+TL-05-HorizontalFlip,Resize224+HorizontalFlip+ImageNetNormalize,1e-4,32,10,0.9344,0.2049,?,在TL-04基础上加入RandomHorizontalFlip，验证集准确率下降0.40个百分点
+TL-06-RandomResizedCrop,RandomResizedCrop+ImageNetNormalize,1e-4,32,10,0.9348,0.2012,?,在TL-04基础上加入RandomResizedCrop，验证集准确率下降0.36个百分点
+TL-07-RandomAffine,Resize224+RandomAffine+ImageNetNormalize,1e-4,32,10,0.9330,0.2000,?,在TL-04基础上加入轻度RandomAffine，验证集准确率下降0.54个百分点
+TL-08-StepLR,Resize224+ImageNetNormalize,1e-4,32,10,0.9344,0.2130,?,在TL-04基础上使用StepLR，验证集准确率下降0.40个百分点

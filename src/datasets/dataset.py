@@ -3,6 +3,9 @@ from torch.utils.data import DataLoader, Subset
 import torch
 import config
 
+IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD = [0.229, 0.224, 0.225]
+
 
 def create_dataloader():
     #定义训练集transform
@@ -15,14 +18,19 @@ def create_dataloader():
             #saturation = 0.2
         #),
         #transforms.RandomResizedCrop(
-        #   config.IMAGE_SIZE,
-        #    scale = (0.8,1.0)
-        #    ),
-        #transforms.RandomHorizontalFlip(),
+            #config.IMAGE_SIZE,
+            #scale = (0.8,1.0)
+        #),
+        #transforms.RandomAffine(
+            #degrees = 10,
+            #translate = (0.05,0.05),
+            #scale = (0.95,1.05),
+        #),
+        #transforms.RandomHorizontalFlip(p=0.5),
         transforms.ToTensor(),
         transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225]
+        mean=IMAGENET_MEAN,
+        std=IMAGENET_STD
         ),
     ])
     #定义验证集transform
@@ -31,8 +39,8 @@ def create_dataloader():
         transforms.Resize((config.IMAGE_SIZE,config.IMAGE_SIZE)),
         transforms.ToTensor(),
         transforms.Normalize(
-        mean=[0.485, 0.456, 0.406],
-        std=[0.229, 0.224, 0.225]
+        mean=IMAGENET_MEAN,
+        std=IMAGENET_STD
         )
     ])
 
