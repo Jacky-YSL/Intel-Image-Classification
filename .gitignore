@@ -20,7 +20,7 @@ runs/
 logs/
 
 # Outputs
-outputs/
+outputs/predictions/
 
 # Windows
 Thumbs.db

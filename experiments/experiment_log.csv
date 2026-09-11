@@ -4,15 +4,18 @@ Exp-02,Resize+RandomHorizontalFlip+ToTensor,1e-3,32,10,0.8536,0.4232,?,RandomHor
 Exp-03,RandomResizedCrop+ToTensor,1e-3,32,10,0.8557,0.4220,?,RandomResizedCrop未超过原始Baseline
 LR-2e-3,Resize+ToTensor,2e-3,32,10,0.8564,0.4166,?,学习率较大，验证集波动明显
 LR-1e-3,Resize+ToTensor,1e-3,32,10,0.8543,0.4025,?,重新确认1e-3学习率表现
-LR-5e-4,Resize+ToTensor,5e-4,32,10,0.8675,0.3766,?,当前最佳学习率实验结果，作为后续实验基准
+LR-5e-4,Resize+ToTensor,5e-4,32,10,0.8675,0.3766,?,当前最佳Scratch学习率实验结果，作为后续实验基准
 LR-1e-4,Resize+ToTensor,1e-4,32,10,0.8326,0.5119,?,学习率较小，10个epoch内收敛速度较慢
 ColorJitter-LR5e-4,Resize+ColorJitter+ToTensor,5e-4,32,10,0.8318,0.4729,?,加入ColorJitter后未超过LR=5e-4基准，验证集波动明显
 Normalize-TrainStats,Resize+Normalize+ToTensor,5e-4,32,10,0.8600,0.3887,?,使用训练集统计得到的mean/std，未超过LR=5e-4基准
 TransferLearning-ResNet18,Resize+ImageNetNormalize,5e-4,32,10,0.9220,0.2627,?,ImageNet预训练ResNet18，全量微调，明显超过从零训练Baseline
 TL-02-Frozen-Backbone,Resize+ImageNetNormalize,5e-4,32,10,0.8999,0.2885,?,ImageNet预训练ResNet18，冻结Backbone，仅训练最后分类层
-TL-03-Full-FT-LRTL-03-Full-FT-LR1e-4,Resize150+ImageNetNormalize,1e-4,32,10,0.9320,0.2083,0.9320,ImageNet预训练ResNet18，全量微调，150×150输入，当前迁移学习基准
+TL-03-Full-FT-LR1e-4,Resize150+ImageNetNormalize,1e-4,32,10,0.9320,0.2083,0.9320,正式恢复后的TL-03：ImageNet预训练ResNet18，全量微调，150×150输入
 TL-04-Input224,Resize224+ImageNetNormalize,1e-4,32,10,0.9384,0.2071,0.9384,在TL-03基础上仅将输入尺寸从150×150提高至224×224，验证集准确率提升0.64个百分点
 TL-05-HorizontalFlip,Resize224+HorizontalFlip+ImageNetNormalize,1e-4,32,10,0.9344,0.2049,?,在TL-04基础上加入RandomHorizontalFlip，验证集准确率下降0.40个百分点
 TL-06-RandomResizedCrop,RandomResizedCrop+ImageNetNormalize,1e-4,32,10,0.9348,0.2012,?,在TL-04基础上加入RandomResizedCrop，验证集准确率下降0.36个百分点
 TL-07-RandomAffine,Resize224+RandomAffine+ImageNetNormalize,1e-4,32,10,0.9330,0.2000,?,在TL-04基础上加入轻度RandomAffine，验证集准确率下降0.54个百分点
 TL-08-StepLR,Resize224+ImageNetNormalize,1e-4,32,10,0.9344,0.2130,?,在TL-04基础上使用StepLR，验证集准确率下降0.40个百分点
+TL-09-LabelSmoothing,Resize224+ImageNetNormalize,1e-4,32,10,0.9412,0.5624,0.9413,在TL-04基础上加入label_smoothing=0.1，验证集准确率由93.84%提升至94.12%；该Loss定义与无Label Smoothing实验不同，不宜直接比较
+TL-10-WeightDecay,Resize224+ImageNetNormalize,1e-4,32,10,0.9341,0.2496,?,在TL-04基础上加入weight_decay=1e-4，验证集准确率93.41%，未超过TL-04和TL-09
+Final-Test-TL09,Resize224+ImageNetNormalize,1e-4,32,—,—,—,0.9435,独立Test Set评估：3000张图像，Test Accuracy=94.27%，Macro F1=0.9435；最终模型TL-09

@@ -28,7 +28,7 @@ print(f"Trainable parameters: {trainable_params:,}")
 print(f"Total parameters: {total_params:,}")
 
 
-criterion = nn.CrossEntropyLoss()
+criterion = nn.CrossEntropyLoss(label_smoothing = 0.1)
 
 optimizer = torch.optim.Adam(model.parameters(),lr = config.LEARNING_RATE)
 
