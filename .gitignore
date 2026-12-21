@@ -24,3 +24,4 @@ outputs/predictions/
 
 # Windows
 Thumbs.db
+/outputs/hard_examples/

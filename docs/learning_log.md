@@ -3167,3 +3167,39 @@ ImageNet Pretrained ResNet18 + Full Fine-tuning + 224×224 + Adam + LR=1e-4 + La
 Glacier ↔ Mountain
 
 项目核心实验阶段至此结束。
+
+## 困难样本挖掘与加权采样（实施记录）
+
+### 实验目的
+
+TL-09 在 2,807 张验证图像上错分 165 张，其中 glacier 与 mountain 双向混淆 86 张，buildings 与 street 双向混淆 41 张。两组共占 76.97%。本阶段检查提高困难样本的相对采样概率能否减少这些错误，同时观察整体准确率和 Macro F1。
+
+### 实现方法
+
+沿用项目的训练与验证划分。只对训练集分三折，用训练子集的索引把折内位置映射回 ImageFolder。每折重新加载 ImageNet ResNet18，替换六分类层，全量微调 3 轮，再预测本折留出样本。每张训练图像只获得一次折外预测。原验证集只用于后续训练评估，不使用测试集调参。
+
+固定 224×224、ImageNet 标准化、Adam、学习率 1e-4、批量 32、标签平滑 0.1。记录真实类别概率、前两名概率差及普通负对数似然 NLL。NLL 用来排序，与训练时的平滑交叉熵分开记录。
+
+两组目标类别中，双向误判或预测正确但第二名为对应易混类别且概率差不超过 0.15 的样本进入复核表。0.15 是初始筛选阈值。仅人工确认标签可靠的困难样本提高权重。疑似错标和边界不清的样本保留普通权重。
+
+### 运行步骤
+
+在项目根目录激活 DL 环境后依次执行。
+
+```powershell
+python -m scripts.mine_hard_samples check
+python -m scripts.mine_hard_samples mine
+```
+
+先确认覆盖 11227 张且排除 2807 张验证图像。输出位于 outputs/hard_examples/oof01/。对照 TRAIN_DIR 下的相对路径查看原图，在 review.csv 的 decision 列填 approve 或 skip，空白按普通权重处理。请保留表头和路径，保存为 UTF-8 CSV。没有通过复核的样本时停止加权实验。
+
+```powershell
+python -m scripts.mine_hard_samples train --weight 1
+python -m scripts.mine_hard_samples train --weight 2
+```
+
+两组使用相同复核表，均有放回采样，每轮抽取与训练集等量的样本，训练 10 轮。权重 2 表示相对抽取概率为普通样本的两倍。1 倍组用于控制采样方式变化，与原 TL-09 的无放回打乱存在差别。可选 3 倍组。每组单独保存 sampling.csv、history.csv、best.json、best.pth，按最高验证准确率选模型。重复实验请在 mine 和 train 命令后使用相同的新参数 --run oof02，避免覆盖。
+
+### 实验状态
+
+已编写流程。真实数据训练、人工复核与效果评估待完成。比较各组最佳轮次的验证准确率、Macro F1 和四个方向的混淆数，再更新 experiments/experiment_log.csv。暂不宣称性能提升。
