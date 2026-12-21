@@ -3203,3 +3203,67 @@ python -m scripts.mine_hard_samples train --weight 2
 ### 实验状态
 
 已编写流程。真实数据训练、人工复核与效果评估待完成。比较各组最佳轮次的验证准确率、Macro F1 和四个方向的混淆数，再更新 experiments/experiment_log.csv。暂不宣称性能提升。
+
+
+## Hard Example Mining — OOF Prediction
+
+### 实验目的
+
+针对 TL-09 模型中较为明显的 Glacier/Mountain
+和 Buildings/Street 分类混淆问题，使用 OOF
+折外预测挖掘训练集中的困难样本。
+
+### 实验设置
+
+- Model：ImageNet Pretrained ResNet18
+- Input Size：224 × 224
+- Optimizer：Adam
+- Learning Rate：1e-4
+- Batch Size：32
+- Label Smoothing：0.1
+- Stratified K-Fold：3
+- Epochs per Fold：3
+- Margin Threshold：0.15
+
+### OOF 实验结果
+
+| Fold | Samples | Accuracy |
+|---|---:|---:|
+| Fold 1 | 3743 | 93.64% |
+| Fold 2 | 3742 | 93.59% |
+| Fold 3 | 3742 | 93.40% |
+| Overall | 11227 | 93.54% |
+
+### 困难样本挖掘结果
+
+| Class | Pair Error | Small Margin | Total |
+|---|---:|---:|---:|
+| glacier | 194 | 39 | 233 |
+| mountain | 152 | 36 | 188 |
+| buildings | 96 | 29 | 125 |
+| street | 89 | 20 | 109 |
+| Total | 531 | 124 | 655 |
+
+共筛选出655张困难样本候选，
+占训练集的5.83%。
+
+其中53张样本的预测置信度达到或超过90%。
+
+### 实验分析
+
+OOF共发现725张预测错误的图片。
+
+Glacier/Mountain与Buildings/Street
+两组类别的双向混淆共531张，
+占全部预测错误的73.24%。
+
+这一结果与TL-09验证集和测试集中的
+主要错误分布基本一致。
+
+### 下一步
+
+1. 开发困难样本人工复核工具。
+2. 检查疑似错误标签。
+3. 筛选标注正确的困难样本。
+4. 使用WeightedRandomSampler开展加权采样实验。
+5. 对比验证集Accuracy、Macro F1及类别混淆数量。
