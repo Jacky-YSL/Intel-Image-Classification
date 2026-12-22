@@ -19,3 +19,4 @@ TL-08-StepLR,Resize224+ImageNetNormalize,1e-4,32,10,0.9344,0.2130,?,在TL-04基�
 TL-09-LabelSmoothing,Resize224+ImageNetNormalize,1e-4,32,10,0.9412,0.5624,0.9413,在TL-04基础上加入label_smoothing=0.1，验证集准确率由93.84%提升至94.12%；该Loss定义与无Label Smoothing实验不同，不宜直接比较
 TL-10-WeightDecay,Resize224+ImageNetNormalize,1e-4,32,10,0.9341,0.2496,?,在TL-04基础上加入weight_decay=1e-4，验证集准确率93.41%，未超过TL-04和TL-09
 Final-Test-TL09,Resize224+ImageNetNormalize,1e-4,32,—,—,—,0.9435,独立Test Set评估：3000张图像，Test Accuracy=94.27%，Macro F1=0.9435；最终模型TL-09
+HE-01-WeightedSampler,Resize224+ImageNetNormalize,1e-4,32,10,0.9441,0.2584,0.9440,等权有放回采样作为困难样本加权实验对照组，最佳Epoch为9，目标类别混淆共120张，Loss为普通验证集NLL

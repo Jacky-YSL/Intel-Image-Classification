@@ -3274,3 +3274,106 @@ Glacier/Mountain与Buildings/Street
 共 655 张候选。待复核 0   确认加权 391   跳过 111   疑似错标 153。
 
 逐张对照训练原图判断标签是否可靠。仅确认的困难样本进入加权集合，疑似错标单独记录，维持普通采样权重。复核数量不能说明模型性能提升。
+
+### 各类别困难样本复核分析
+
+| Class | Total | Approve | Skip | Suspect |
+|---|---:|---:|---:|---:|
+| buildings | 125 | 104 | 18 | 3 |
+| glacier | 233 | 95 | 30 | 108 |
+| mountain | 188 | 160 | 19 | 9 |
+| street | 109 | 32 | 44 | 33 |
+| Total | 655 | 391 | 111 | 153 |
+
+### 分析结论
+
+最终确认391张困难样本，占训练集的3.48%。
+
+其中Mountain类别确认加权样本最多，共160张。
+
+Glacier类别的233张候选样本中，
+有108张被标记为疑似错误标签，占46.35%。
+
+该比例仅反映困难候选样本中的标签质量情况，
+不能直接代表整个类别的错误标注率。
+
+### 后续实验设计
+
+保持TL-09主要训练参数不变。
+
+HE-01：等权有放回采样。
+HE-02：困难样本采样权重设置为2。
+HE-03：困难样本采样权重设置为3。
+
+疑似错误标注样本暂时保持普通采样权重，
+避免同时引入数据清洗和困难样本加权两个变量。
+
+
+## HE-01 WeightedRandomSampler Baseline
+
+### 实验目的
+
+在 TL-09 的基础上引入 WeightedRandomSampler，
+将所有训练样本的采样权重设置为1。
+
+研究有放回采样对模型性能的影响，
+并为后续困难样本加权实验建立对照组。
+
+### 实验设置
+
+- Model：ImageNet Pretrained ResNet18
+- Fine-Tuning：Full Fine-Tuning
+- Image Size：224 × 224
+- Optimizer：Adam
+- Learning Rate：1e-4
+- Batch Size：32
+- Epochs：10
+- Label Smoothing：0.1
+- Random Seed：42
+- Sampler：WeightedRandomSampler
+- Replacement：True
+- Hard Sample Weight：1
+
+### 实验结果
+
+- Best Validation Accuracy：94.41%
+- Best Epoch：9
+- Macro F1：0.9440
+- Validation NLL：0.2584
+- Final Training Accuracy：99.92%
+- Final Validation Accuracy：94.16%
+
+### 与 TL-09 对比
+
+| Metric | TL-09 | HE-01 |
+|---|---:|---:|
+| Best Val Accuracy | 94.12% | 94.41% |
+| Macro F1 | 0.9413 | 0.9440 |
+| Glacier → Mountain | 35 | 41 |
+| Mountain → Glacier | 51 | 39 |
+| Buildings → Street | 24 | 17 |
+| Street → Buildings | 17 | 23 |
+| Target Errors | 127 | 120 |
+
+### 实验分析
+
+HE-01 相比 TL-09 验证准确率提高约0.29个百分点，
+目标类别混淆数量减少7张。
+
+等权有放回采样允许部分样本重复出现，
+同时部分训练样本在单个Epoch内可能不会被抽取。
+
+理论上，每轮训练中不同样本的覆盖率约为63.21%。
+
+采样方式的变化会改变训练数据的实际组成，
+进而影响模型参数更新过程。
+
+当前结果仅来自单次训练，
+尚不能确定性能提升是否具有稳定性。
+
+### 实验结论
+
+后续使用 HE-01 作为困难样本加权实验的主要对照组，
+分别研究2倍和3倍采样权重对模型性能的影响。
+
+重点关注整体准确率、Macro F1及目标类别混淆数量。
