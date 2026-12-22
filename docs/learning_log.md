@@ -3377,3 +3377,243 @@ HE-01 相比 TL-09 验证准确率提高约0.29个百分点，
 分别研究2倍和3倍采样权重对模型性能的影响。
 
 重点关注整体准确率、Macro F1及目标类别混淆数量。
+
+
+## HE-02 Hard Example Weighted Sampling (Weight=2)
+
+### 实验目的
+
+在 HE-01 等权有放回采样的基础上，
+提高人工确认的困难样本在训练过程中的采样概率。
+
+研究困难样本加权是否能够改善模型泛化能力，
+以及是否能够减少特定类别之间的分类混淆。
+
+### 实验设置
+
+- Model：ImageNet Pretrained ResNet18
+- Fine-Tuning：Full Fine-Tuning
+- Image Size：224 × 224
+- Optimizer：Adam
+- Learning Rate：1e-4
+- Batch Size：32
+- Epochs：10
+- Label Smoothing：0.1
+- Random Seed：42
+- Sampler：WeightedRandomSampler
+- Replacement：True
+
+### 样本权重设置
+
+| Sample Type | Number | Weight |
+|---|---:|---:|
+| Hard Samples | 391 | 2 |
+| Ambiguous Samples | 111 | 1 |
+| Suspected Label Errors | 153 | 1 |
+| Other Samples | 10572 | 1 |
+
+困难样本的预期采样占比由3.48%提高至6.73%。
+
+### 实验结果
+
+- Best Validation Accuracy：94.58%
+- Best Epoch：5
+- Macro F1：0.9457
+- Validation NLL：0.2491
+- Training Accuracy at Best Epoch：99.74%
+- Training Loss at Best Epoch：0.4496
+
+### 与 HE-01 对比
+
+| Metric | HE-01 | HE-02 |
+|---|---:|---:|
+| Best Val Accuracy | 94.41% | 94.58% |
+| Macro F1 | 0.9440 | 0.9457 |
+| Validation NLL | 0.2584 | 0.2491 |
+| Total Errors | 157 | 152 |
+| Target Errors | 120 | 114 |
+
+### 重点类别混淆分析
+
+| Error Type | HE-01 | HE-02 |
+|---|---:|---:|
+| Glacier → Mountain | 41 | 35 |
+| Mountain → Glacier | 39 | 38 |
+| Buildings → Street | 17 | 20 |
+| Street → Buildings | 23 | 21 |
+
+Glacier 与 Mountain 的双向错误数量
+由80张下降至73张，减少8.75%。
+
+Buildings 与 Street 的双向错误数量
+由40张增加至41张，未观察到明显改善。
+
+### 实验结论
+
+在当前实验条件下，2倍困难样本加权取得了
+更好的验证准确率、Macro F1和Validation NLL。
+
+实验结果表明，适当提高困难样本的采样概率
+可能有助于改善部分易混淆类别的分类能力。
+
+由于当前仅进行了单次训练，
+仍需考虑模型训练随机性对实验结果的影响。
+
+### 下一步
+
+开展HE-03实验，将困难样本权重提高至3，
+研究进一步提高采样权重是否能够继续提升模型性能，
+以及是否会产生过拟合或类别偏向问题。
+
+
+## HE-03 Hard Example Weighted Sampling (Weight=3)
+
+### 实验目的
+
+在HE-02的基础上，将困难样本的采样权重
+由2提高至3，研究进一步增加困难样本采样频率
+是否能够继续改善模型的分类性能。
+
+### 实验设置
+
+- Model：ImageNet Pretrained ResNet18
+- Fine-Tuning：Full Fine-Tuning
+- Image Size：224 × 224
+- Optimizer：Adam
+- Learning Rate：1e-4
+- Batch Size：32
+- Epochs：10
+- Label Smoothing：0.1
+- Random Seed：42
+- Sampler：WeightedRandomSampler
+- Replacement：True
+- Hard Sample Weight：3
+
+### 样本权重设置
+
+| Sample Type | Number | Weight |
+|---|---:|---:|
+| Hard Samples | 391 | 3 |
+| Ambiguous Samples | 111 | 1 |
+| Suspected Label Errors | 153 | 1 |
+| Other Samples | 10572 | 1 |
+
+困难样本的预期采样占比由HE-02的6.73%
+提高至9.77%。
+
+### 实验结果
+
+- Best Validation Accuracy：94.05%
+- Best Epoch：7
+- Macro F1：0.9405
+- Validation NLL：0.2639
+- Training Accuracy at Best Epoch：99.85%
+- Training Loss at Best Epoch：0.4395
+
+### 与HE-02对比
+
+| Metric | HE-02 | HE-03 |
+|---|---:|---:|
+| Best Val Accuracy | 94.58% | 94.05% |
+| Macro F1 | 0.9457 | 0.9405 |
+| Validation NLL | 0.2491 | 0.2639 |
+| Total Errors | 152 | 167 |
+| Target Errors | 114 | 125 |
+
+### 重点类别混淆分析
+
+| Error Type | HE-02 | HE-03 |
+|---|---:|---:|
+| Glacier → Mountain | 35 | 33 |
+| Mountain → Glacier | 38 | 51 |
+| Buildings → Street | 20 | 24 |
+| Street → Buildings | 21 | 17 |
+
+Glacier与Mountain之间的双向错误数量
+由73张增加至84张。
+
+Buildings与Street之间的双向错误数量
+保持为41张。
+
+### 实验分析
+
+增加困难样本权重后，训练过程中困难样本
+被重复采样的频率进一步提高。
+
+过高的采样权重可能导致模型过度关注
+少量困难样本，同时改变类别采样分布，
+减少普通样本的训练机会。
+
+与HE-02相比，HE-03的验证准确率下降
+约0.53个百分点，Macro F1也出现下降。
+
+### 实验结论
+
+在当前实验条件下，将困难样本权重提高至3
+未能进一步改善模型性能。
+
+因此暂时选择权重为2的HE-02作为
+困难样本优化阶段的最佳候选模型。
+
+
+---
+
+## Hard Example Mining 阶段总结
+
+### 研究背景
+
+原始TL-09模型的主要分类错误集中于
+Glacier/Mountain和Buildings/Street。
+
+为了改善模型对易混淆类别的区分能力，
+本阶段采用困难样本挖掘与加权采样方法，
+从训练数据质量和采样策略两个方面进行优化。
+
+### 实验流程
+
+1. 使用Stratified 3-Fold进行OOF预测。
+2. 对11227张训练图片生成折外预测结果。
+3. 根据预测错误类型和Prediction Margin筛选候选样本。
+4. 对655张候选样本进行复核。
+5. 最终确认391张困难样本。
+6. 使用WeightedRandomSampler进行不同权重的对照实验。
+7. 对比整体性能和易混淆类别的分类结果。
+
+### 实验结果汇总
+
+| Experiment | Weight | Val Acc | Macro F1 | Target Errors |
+|---|---:|---:|---:|---:|
+| TL-09 | 1 | 94.12% | 0.9413 | 127 |
+| HE-01 | 1 | 94.41% | 0.9440 | 120 |
+| HE-02 | 2 | 94.58% | 0.9457 | 114 |
+| HE-03 | 3 | 94.05% | 0.9405 | 125 |
+
+### 阶段性结论
+
+1. OOF预测能够帮助发现训练集中的困难样本。
+
+2. 人工复核能够帮助区分困难样本、
+   类别模糊样本和疑似错误标注样本。
+
+3. 在当前实验中，2倍困难样本加权
+   取得了最佳验证集表现。
+
+4. HE-02相比HE-01，Glacier与Mountain
+   的双向混淆数量减少8.75%。
+
+5. Buildings与Street之间的混淆
+   未通过当前采样策略得到明显改善。
+
+6. 进一步提高困难样本权重可能带来
+   数据分布偏移和过拟合风险。
+
+### 实验局限性
+
+当前每组实验仅进行了一次训练，
+尚未通过多个随机种子验证结果的稳定性。
+
+疑似错误标签仍保留原始标签，
+尚未开展独立的数据清洗实验。
+
+HE-02目前的性能来自验证集，
+尚未进行独立的泛化性能验证。

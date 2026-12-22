@@ -20,3 +20,5 @@ TL-09-LabelSmoothing,Resize224+ImageNetNormalize,1e-4,32,10,0.9412,0.5624,0.9413
 TL-10-WeightDecay,Resize224+ImageNetNormalize,1e-4,32,10,0.9341,0.2496,?,在TL-04基础上加入weight_decay=1e-4，验证集准确率93.41%，未超过TL-04和TL-09
 Final-Test-TL09,Resize224+ImageNetNormalize,1e-4,32,—,—,—,0.9435,独立Test Set评估：3000张图像，Test Accuracy=94.27%，Macro F1=0.9435；最终模型TL-09
 HE-01-WeightedSampler,Resize224+ImageNetNormalize,1e-4,32,10,0.9441,0.2584,0.9440,等权有放回采样作为困难样本加权实验对照组，最佳Epoch为9，目标类别混淆共120张，Loss为普通验证集NLL
+HE-02-HardSampleWeight2,Resize224+ImageNetNormalize,1e-4,32,10,0.9458,0.2491,0.9457,对391张人工确认困难样本进行2倍加权采样，最佳Epoch为5，目标类别混淆减少至114张，Glacier与Mountain双向错误减少至73张，Loss为最佳准确率轮次的验证集NLL
+HE-03-HardSampleWeight3,Resize224+ImageNetNormalize,1e-4,32,10,0.9405,0.2639,0.9405,对391张困难样本进行3倍加权采样，最佳Epoch为7，目标类别混淆共125张，性能低于HE-01和HE-02，Loss为最佳准确率轮次的验证集NLL
